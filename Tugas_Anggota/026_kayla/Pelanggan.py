@@ -1,18 +1,24 @@
 class Pelanggan:
-
-    # Atribut
-    def __init__(self):
-        self.__id_pelanggan = None
-        self.__nama = None
-        self.__no_hp = None
+    def __init__(self, id_pelanggan=None, nama=None, no_hp=None):
+        self.__id_pelanggan = id_pelanggan
+        self.__nama = nama
+        self.__no_hp = no_hp
         self.__riwayat_pesanan = []
 
-    # Method
+    @property
+    def id_pelanggan(self):
+        return self.__id_pelanggan
+
+    @property
+    def nama(self):
+        return self.__nama
+
+    @property
+    def no_hp(self):
+        return self.__no_hp
+
     def tambah_riwayat(self, pesanan):
-        pass
+        self.__riwayat_pesanan.append(pesanan)
 
     def lihat_riwayat(self):
-        pass
-
-    def get_diskon(self):
-        pass
+        return list(self.__riwayat_pesanan)

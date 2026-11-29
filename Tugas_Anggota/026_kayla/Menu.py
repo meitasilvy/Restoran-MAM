@@ -1,85 +1,120 @@
 from abc import ABC, abstractmethod
 
 
-class Menu(ABC):
-    # Class induk (abstract) untuk semua item menu.
+class StokHabisError(Exception):
+    pass
 
-    def __init__(self, id_menu, nama, harga, stok):
-        self.__id_menu = None
-        self.__nama = None
-        self.__harga = None
-        self.__stok = None
+
+class Menu(ABC):
+    def __init__(self, id_menu=None, nama=None, harga=None, stok=None):
+        if harga is not None and harga < 0:
+            raise ValueError("Harga tidak boleh negatif.")
+        if stok is not None and stok < 0:
+            raise ValueError("Stok tidak boleh negatif.")
+        self.__id_menu = id_menu
+        self.__nama = nama
+        self.__harga = harga
+        self.__stok = stok
 
     @property
     def id_menu(self):
-        pass
+        return self.__id_menu
 
     @property
     def nama(self):
-        pass
+        return self.__nama
 
     @property
     def harga(self):
-        pass
+        return self.__harga
 
     @property
     def stok(self):
-        pass
+        return self.__stok
 
     def cek_stok(self, jumlah):
-        pass
+        return self.__stok >= jumlah
 
     def kurangi_stok(self, jumlah):
-        pass
+        if jumlah <= 0:
+            raise ValueError("Jumlah harus lebih dari 0.")
+        if not self.cek_stok(jumlah):
+            raise StokHabisError(
+                f"Stok {self.__nama} tidak mencukupi (sisa {self.__stok})."
+            )
+        self.__stok -= jumlah
 
     def tambah_stok(self, jumlah):
-        pass
+        if jumlah <= 0:
+            raise ValueError("Jumlah harus lebih dari 0.")
+        self.__stok += jumlah
 
     @abstractmethod
     def hitung_harga(self):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def info(self):
-        pass
+        raise NotImplementedError
 
 
 class Makanan(Menu):
-    # Menu makanan dengan tingkat pedas.
-
-    def __init__(self, id_menu, nama, harga, stok, tingkat_pedas=0):
+    def __init__(self, id_menu=None, nama=None, harga=None,
+                 stok=None, tingkat_pedas=0):
         super().__init__(id_menu, nama, harga, stok)
-        self.__tingkat_pedas = None
+        if tingkat_pedas not in (0, 1, 2, 3):
+            raise ValueError("Tingkat pedas hanya 0-3.")
+        self.__tingkat_pedas = tingkat_pedas
 
     @property
     def tingkat_pedas(self):
-        pass
+        return self.__tingkat_pedas
 
     def hitung_harga(self):
-        pass
+        return self.harga
 
     def info(self):
-        pass
+        return (
+            f"{self.id_menu}. {self.nama} "
+            f"- Rp{self.harga:,} "
+            f"(Stok: {self.stok})"
+        )
 
 
 class Minuman(Menu):
-    # Menu minuman dengan ukuran dan suhu.
-
-    def __init__(self, id_menu, nama, harga, stok, ukuran="M", dingin=False):
+    def __init__(self, id_menu=None, nama=None, harga=None,
+                 stok=None, ukuran="M", dingin=False):
         super().__init__(id_menu, nama, harga, stok)
-        self.__ukuran = None
-        self.__dingin = None
+        if ukuran not in ("S", "M", "L"):
+            raise ValueError("Ukuran harus S, M, atau L.")
+        self.__ukuran = ukuran
+        self.__dingin = dingin
 
     @property
     def ukuran(self):
-        pass
+        return self.__ukuran
 
     @property
     def dingin(self):
-        pass
+        return self.__dingin
+
+    def harga_ukuran(self, ukuran=None):
+        if ukuran is None:
+            ukuran = self.__ukuran
+        if ukuran == "S":
+            return self.harga - 2000
+        elif ukuran == "L":
+            return self.harga + 3000
+        elif ukuran == "M":
+            return self.harga
+        raise ValueError("Ukuran harus S, M, atau L.")
 
     def hitung_harga(self):
-        pass
+        return self.harga_ukuran(self.__ukuran)
 
     def info(self):
-        pass
+        return (
+            f"{self.id_menu}. {self.nama} "
+            f"- Rp{self.harga:,} "
+            f"(Stok: {self.stok})"
+        )
