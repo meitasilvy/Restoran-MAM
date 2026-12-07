@@ -734,19 +734,45 @@ def muat_detail_transaksi_excel(id_transaksi):
         workbook.close()
 
 
+
+
 def muat_ringkasan_dashboard_excel():
+    # Mengambil seluruh riwayat transaksi
     daftar_transaksi = muat_riwayat_transaksi_excel()
 
+    # Mengambil tanggal hari ini
+    tanggal_hari_ini = datetime.now().date()
+
+    transaksi_hari_ini = []
+
+    # Memfilter transaksi berdasarkan tanggal
+    for transaksi in daftar_transaksi:
+        tanggal = transaksi["tanggal"]
+
+        try:
+            tanggal_transaksi = datetime.strptime(
+                tanggal,
+                "%d-%m-%Y %H:%M:%S"
+            ).date()
+
+        except (ValueError, TypeError):
+            continue
+
+        if tanggal_transaksi == tanggal_hari_ini:
+            transaksi_hari_ini.append(transaksi)
+
+    # Menghitung pendapatan hari ini
     total_pendapatan = sum(
-        data["total"]
-        for data in daftar_transaksi
+        transaksi["total"]
+        for transaksi in transaksi_hari_ini
     )
 
-    jumlah_transaksi = len(daftar_transaksi)
+    jumlah_transaksi = len(transaksi_hari_ini)
     total_menu_terjual = 0
     penjualan_menu = {}
 
-    for transaksi in daftar_transaksi:
+    # Menghitung jumlah menu yang terjual hari ini
+    for transaksi in transaksi_hari_ini:
         daftar_detail = muat_detail_transaksi_excel(
             transaksi["id"]
         )
@@ -761,6 +787,7 @@ def muat_ringkasan_dashboard_excel():
                 penjualan_menu.get(nama, 0) + jumlah
             )
 
+    # Menentukan menu terlaris hari ini
     menu_terlaris = (
         max(
             penjualan_menu,
@@ -776,12 +803,11 @@ def muat_ringkasan_dashboard_excel():
         "total_menu_terjual": total_menu_terjual,
         "rata_rata_transaksi": (
             total_pendapatan / jumlah_transaksi
-            if jumlah_transaksi
+            if jumlah_transaksi > 0
             else 0
         ),
         "menu_terlaris": menu_terlaris
     }
-
 
 def muat_penjualan_harian_excel():
     daftar_transaksi = muat_riwayat_transaksi_excel()

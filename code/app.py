@@ -1,4 +1,3 @@
-
 import html
 from datetime import datetime
 
@@ -41,6 +40,15 @@ st.set_page_config(
     page_title="Restoran MAM",
     page_icon="🍽️",
     layout="wide",
+)
+
+# Memuat desain CSS
+with open("assets/style.css", encoding="utf-8") as file:
+    css = file.read()
+
+st.markdown(
+    f"<style>{css}</style>",
+    unsafe_allow_html=True
 )
 
 
@@ -152,8 +160,14 @@ def tampilkan_notifikasi():
         st.session_state.notif = None
 
 
+# =========================================================
+# STATUS MEJA
+# =========================================================
+
+
 def tampilkan_panel_meja():
     daftar_meja = muat_daftar_meja()
+
     tersedia = sum(
         1 for meja in daftar_meja if meja.is_tersedia()
     )
@@ -166,35 +180,61 @@ def tampilkan_panel_meja():
             f"🪑 Status Meja ({tersedia}/{len(daftar_meja)} tersedia)"
         )
 
-        kolom = st.columns(len(daftar_meja))
+        st.caption(
+            "Pelanggan mengambil nomor meja di kasir dan "
+            "mengembalikannya ke rak setelah selesai makan. "
+            "Kasir mengonfirmasi pengembalian melalui aplikasi."
+        )
 
-        for indeks, meja in enumerate(daftar_meja):
-            with kolom[indeks]:
-                with st.container(border=True):
-                    st.write(f"**Meja {meja.nomor}**")
-                    st.caption(f"Kapasitas {meja.kapasitas} orang")
+        # Maksimal 5 kartu meja dalam satu baris
+        jumlah_kolom = 5
 
-                    if meja.is_tersedia():
-                        st.success("Tersedia")
-                    else:
-                        nama = penghuni.get(meja.nomor)
-                        st.error(
-                            f"Terisi ({nama})" if nama else "Terisi"
+        for awal in range(0, len(daftar_meja), jumlah_kolom):
+            kolom = st.columns(
+                jumlah_kolom,
+                gap="medium"
+            )
+
+            kelompok_meja = daftar_meja[
+                awal:awal + jumlah_kolom
+            ]
+
+            for indeks, meja in enumerate(kelompok_meja):
+                with kolom[indeks]:
+                    with st.container(border=True):
+                        st.markdown(
+                            f"**🪑 Meja {meja.nomor}**"
                         )
 
-                        pesanan_ini = (
-                            pesanan_aktif is not None
-                            and pesanan_aktif.meja.nomor == meja.nomor
+                        st.caption(
+                            f"Kapasitas {meja.kapasitas} orang"
                         )
 
-                        if not pesanan_ini:
-                            st.button(
-                                "Kosongkan",
-                                key=f"kosongkan_{meja.nomor}",
-                                use_container_width=True,
-                                on_click=aksi_kosongkan_meja,
-                                args=(meja.nomor,)
+                        if meja.is_tersedia():
+                            st.success("Tersedia")
+
+                        else:
+                            nama = penghuni.get(meja.nomor)
+
+                            st.error(
+                                f"Terisi ({nama})"
+                                if nama else "Terisi"
                             )
+
+                            pesanan_ini = (
+                                pesanan_aktif is not None
+                                and pesanan_aktif.meja.nomor
+                                == meja.nomor
+                            )
+
+                            if not pesanan_ini:
+                                st.button(
+                                    "Nomor Dikembalikan",
+                                    key=f"kosongkan_{meja.nomor}",
+                                    use_container_width=True,
+                                    on_click=aksi_kosongkan_meja,
+                                    args=(meja.nomor,)
+                                )
 
 
 def tampilkan_header(tahap):
@@ -208,15 +248,29 @@ def tampilkan_header(tahap):
 
 def aksi_kosongkan_meja(nomor_meja):
     try:
-        simpan_status_meja_excel(nomor_meja, "Tersedia")
-        st.session_state.penghuni_meja.pop(nomor_meja, None)
+        simpan_status_meja_excel(
+            nomor_meja,
+            "Tersedia"
+        )
+
+        st.session_state.penghuni_meja.pop(
+            nomor_meja,
+            None
+        )
+
         st.session_state.notif = (
             "🪑",
-            f"Meja {nomor_meja} berhasil dikosongkan."
+            f"Nomor meja {nomor_meja} berhasil dikembalikan. "
+            "Meja sekarang tersedia."
         )
+
     except Exception as error:
         st.session_state.notif = ("⚠️", str(error))
 
+
+# =========================================================
+# AKSI PESANAN
+# =========================================================
 
 def aksi_tambah(menu, kunci_jumlah, kunci_ukuran=None, kunci_pedas=None):
     pesanan = st.session_state.pesanan_aktif
@@ -272,26 +326,19 @@ def aksi_batal():
     try:
         for detail in pesanan.detail_pesanan:
             detail.menu.tambah_stok(detail.jumlah)
+
             simpan_stok_menu_excel(
                 detail.menu.id_menu,
                 detail.menu.stok
             )
 
-        simpan_status_meja_excel(
-            pesanan.meja.nomor,
-            "Tersedia"
-        )
-
-        st.session_state.penghuni_meja.pop(
-            pesanan.meja.nomor,
-            None
-        )
-
         st.session_state.pesanan_aktif = None
         st.session_state.uang_tunai = 0
+
         st.session_state.notif = (
             "✅",
-            "Pesanan dibatalkan dan stok dikembalikan."
+            "Pesanan dibatalkan dan stok dikembalikan. "
+            "Meja tetap terisi sampai nomor meja dikembalikan."
         )
 
         muat_ulang_menu()
@@ -310,40 +357,54 @@ def aksi_pesanan_baru():
     st.session_state.uang_tunai = 0
 
 
+# =========================================================
+# DASHBOARD DAN RIWAYAT
+# =========================================================
+
 def halaman_dashboard():
     st.title("📊 Laporan & Riwayat Restoran MAM")
-    st.caption("Ringkasan penjualan dan seluruh riwayat transaksi.")
+
+    st.caption(
+        f"Ringkasan penjualan hari ini "
+        f"({datetime.now().strftime('%d-%m-%Y')}). "
+        "Grafik dan riwayat tetap mencakup seluruh tanggal."
+    )
 
     laporan = muat_ringkasan_dashboard_excel()
     daftar_harian = muat_penjualan_harian_excel()
     daftar_transaksi = muat_riwayat_transaksi_excel()
 
-    st.subheader("📌 Ringkasan Penjualan")
+    st.subheader("📌 Ringkasan Penjualan Hari Ini")
 
     kolom = st.columns(4)
 
     kolom[0].metric(
-        "Total Transaksi",
+        "Transaksi Hari Ini",
         laporan["jumlah_transaksi"]
     )
+
     kolom[1].metric(
-        "Total Pendapatan",
+        "Pendapatan Hari Ini",
         format_rupiah(laporan["total_pendapatan"])
     )
+
     kolom[2].metric(
-        "Menu Terjual",
+        "Menu Terjual Hari Ini",
         laporan["total_menu_terjual"]
     )
+
     kolom[3].metric(
-        "Rata-rata Transaksi",
+        "Rata-rata Transaksi Hari Ini",
         format_rupiah(laporan["rata_rata_transaksi"])
     )
 
     st.divider()
 
-    st.subheader("🏆 Menu Terlaris")
+    st.subheader("🏆 Menu Terlaris Hari Ini")
+
     st.write(
-        f"Menu paling banyak terjual: **{laporan['menu_terlaris']}**"
+        f"Menu paling banyak terjual hari ini: "
+        f"**{laporan['menu_terlaris']}**"
     )
 
     st.divider()
@@ -377,11 +438,13 @@ def halaman_dashboard():
         ]
 
         st.subheader("📋 Detail Penjualan Harian")
+
         st.dataframe(
             data_tabel,
             use_container_width=True,
             hide_index=True
         )
+
     else:
         st.info("Belum ada data penjualan.")
 
@@ -393,7 +456,9 @@ def halaman_dashboard():
         st.info("Belum ada transaksi yang tercatat.")
         return
 
-    st.write(f"Jumlah transaksi: **{len(daftar_transaksi)}**")
+    st.write(
+        f"Jumlah transaksi: **{len(daftar_transaksi)}**"
+    )
 
     data_riwayat = []
 
@@ -420,7 +485,8 @@ def halaman_dashboard():
         placeholder="Pilih transaksi...",
         format_func=lambda data: (
             f"{data['id']} | {data['tanggal']} | "
-            f"{data['pelanggan']} | {format_rupiah(data['total'])}"
+            f"{data['pelanggan']} | "
+            f"{format_rupiah(data['total'])}"
         )
     )
 
@@ -442,7 +508,7 @@ def halaman_dashboard():
 
     with kanan:
         st.write(f"**Nomor Meja:** {pilihan['meja']}")
-        st.write(f"**Metode Pembayaran:**")
+        st.write("**Metode Pembayaran:**")
         st.text(pilihan["metode"])
 
     st.divider()
@@ -460,6 +526,7 @@ def halaman_dashboard():
 
             if detail["ukuran"]:
                 nama += f" (Ukuran {detail['ukuran']})"
+
             elif detail["tingkat_pedas"] != "":
                 nama += (
                     f" ({LABEL_PEDAS.get(detail['tingkat_pedas'], '-')})"
@@ -477,6 +544,7 @@ def halaman_dashboard():
             use_container_width=True,
             hide_index=True
         )
+
     else:
         st.info("Rincian menu belum tersedia.")
 
@@ -492,8 +560,14 @@ def halaman_dashboard():
     with kanan:
         st.write(format_rupiah(pilihan["subtotal"]))
         st.write(format_rupiah(pilihan["pajak"]))
-        st.markdown(f"**{format_rupiah(pilihan['total'])}**")
+        st.markdown(
+            f"**{format_rupiah(pilihan['total'])}**"
+        )
 
+
+# =========================================================
+# MANAJEMEN MENU
+# =========================================================
 
 def halaman_manajemen_menu():
     st.title("📋 Manajemen Menu")
@@ -828,6 +902,10 @@ def halaman_manajemen_menu():
                 st.error(f"Gagal memulihkan database: {error}")
 
 
+# =========================================================
+# MEMULAI PESANAN
+# =========================================================
+
 def halaman_mulai():
     tampilkan_header(1)
 
@@ -977,6 +1055,10 @@ def halaman_mulai():
                 st.caption(status)
 
 
+# =========================================================
+# KARTU MENU
+# =========================================================
+
 def kartu_menu(menu):
     adalah_minuman = isinstance(menu, Minuman)
 
@@ -1044,6 +1126,10 @@ def kartu_menu(menu):
         )
 
 
+# =========================================================
+# KERANJANG
+# =========================================================
+
 def panel_keranjang(pesanan):
     with st.container(border=True):
         st.subheader("🛒 Keranjang")
@@ -1093,6 +1179,10 @@ def panel_keranjang(pesanan):
             f"### Total: {format_rupiah(pesanan.hitung_total())}"
         )
 
+
+# =========================================================
+# PEMBAYARAN
+# =========================================================
 
 def panel_pembayaran(pesanan):
     total = pesanan.hitung_total()
@@ -1200,15 +1290,9 @@ def panel_pembayaran(pesanan):
                     detail.menu.stok
                 )
 
-            simpan_status_meja_excel(
-                pesanan.meja.nomor,
-                "Tersedia"
-            )
-
-            st.session_state.penghuni_meja.pop(
-                pesanan.meja.nomor,
-                None
-            )
+            # Meja TETAP TERISI setelah pembayaran.
+            # Kasir mengubah status menjadi tersedia
+            # setelah nomor meja dikembalikan ke rak.
 
             st.session_state.tanggal_pembayaran = datetime.now()
             st.session_state.nomor_pembayaran += 1
@@ -1234,6 +1318,10 @@ def panel_pembayaran(pesanan):
                 f"{error}"
             )
 
+
+# =========================================================
+# HALAMAN PEMESANAN
+# =========================================================
 
 def halaman_pesan(pesanan):
     tampilkan_header(
@@ -1301,6 +1389,10 @@ def halaman_pesan(pesanan):
             use_container_width=True
         )
 
+
+# =========================================================
+# STRUK PEMBAYARAN
+# =========================================================
 
 def buat_html_struk(pesanan, kembalian, tanggal):
     daftar_item = ""
@@ -1543,6 +1635,10 @@ def halaman_struk():
                 on_click=aksi_pesanan_baru
             )
 
+
+# =========================================================
+# NAVIGASI HALAMAN
+# =========================================================
 
 if halaman == "Laporan & Riwayat":
     halaman_dashboard()

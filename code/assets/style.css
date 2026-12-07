@@ -1,0 +1,948 @@
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap");
+
+/* =========================================================
+   RESTORAN MAM — "Pixel Bubblegum" theme
+   Pink + pixel art, tetap bersih dan profesional.
+   - Judul / tombol / tab : Pixelify Sans
+   - Label kecil          : Silkscreen
+   - Isi teks             : Nunito (mudah dibaca)
+   ========================================================= */
+
+:root {
+    --pink-50:  #fff5f9;
+    --pink-100: #ffe4ef;
+    --pink-200: #ffc9de;
+    --pink-300: #ffa3c6;
+    --pink-400: #ff77ab;
+    --pink-500: #ff4d94;
+    --pink-600: #e6247a;
+    --pink-700: #b8135f;
+    --pink-800: #8a0d47;
+    --ink:      #5c0a33;
+    --peach:    #ffe0d0;
+    --mint:     #d3f7e6;
+    --lilac:    #efe0ff;
+
+    --font-pixel: "Pixelify Sans", "Nunito", sans-serif;
+    --font-label: "Silkscreen", "Pixelify Sans", sans-serif;
+    --font-body:  "Nunito", "Segoe UI", sans-serif;
+
+    --shadow-hard: 5px 5px 0 var(--pink-300);
+
+    /* Bingkai pixel dengan sudut terpotong (dipakai di border-image) */
+    --px-ink:   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(92,10,51)'/></svg>");
+    --px-pink:  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(255,119,171)'/></svg>");
+    --px-white: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(255,255,255)'/></svg>");
+    --px-mint:  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(15,92,58)'/></svg>");
+    --px-peach: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(150,64,20)'/></svg>");
+    --px-error: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><path d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z' fill='rgb(168,20,60)'/></svg>");
+}
+
+/* =========================================================
+   LATAR — kotak-kotak pixel + cahaya lembut
+   ========================================================= */
+
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background-color: var(--pink-50);
+    background-image:
+        radial-gradient(circle at 10% 6%,  rgba(255, 119, 171, 0.22) 0, transparent 36%),
+        radial-gradient(circle at 92% 14%, rgba(239, 224, 255, 0.70) 0, transparent 34%),
+        radial-gradient(circle at 82% 94%, rgba(255, 224, 208, 0.80) 0, transparent 40%),
+        linear-gradient(45deg, rgba(255, 77, 148, 0.06) 25%, transparent 25%, transparent 75%, rgba(255, 77, 148, 0.06) 75%),
+        linear-gradient(45deg, rgba(255, 77, 148, 0.06) 25%, transparent 25%, transparent 75%, rgba(255, 77, 148, 0.06) 75%);
+    background-size: auto, auto, auto, 32px 32px, 32px 32px;
+    background-position: 0 0, 0 0, 0 0, 0 0, 16px 16px;
+    background-attachment: fixed;
+    font-family: var(--font-body);
+    color: var(--ink);
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+footer,
+#MainMenu {
+    visibility: hidden;
+}
+
+.block-container {
+    padding-top: 2.4rem;
+    padding-bottom: 4rem;
+    max-width: 1280px;
+}
+
+/* =========================================================
+   TIPOGRAFI
+   ========================================================= */
+
+html, body,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+input, textarea {
+    font-family: var(--font-body);
+}
+
+h1, h2, h3, h4,
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3 {
+    font-family: var(--font-pixel) !important;
+    color: var(--pink-700);
+    letter-spacing: 0.3px;
+}
+
+/* Judul utama: warna solid + bayangan pixel (aman untuk emoji) */
+h1 {
+    font-weight: 700 !important;
+    font-size: 2.4rem !important;
+    color: var(--pink-600) !important;
+    text-shadow: 3px 3px 0 var(--pink-200);
+    padding-bottom: 0.5rem;
+}
+
+/* Garis hiasan: deretan kotak pixel */
+h1::after {
+    content: "";
+    display: block;
+    width: 144px;
+    height: 8px;
+    margin-top: 10px;
+    background: repeating-linear-gradient(90deg, var(--pink-500) 0 8px, transparent 8px 16px);
+}
+
+h2, h3 {
+    font-weight: 600 !important;
+}
+
+/* Bullet kotak pixel di sub-judul */
+[data-testid="stHeading"] h2::before,
+[data-testid="stHeading"] h3::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 12px;
+    background: var(--pink-500);
+    box-shadow: 3px 3px 0 var(--ink);
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: var(--pink-600) !important;
+    font-weight: 700;
+}
+
+strong, b {
+    color: var(--pink-700);
+}
+
+hr {
+    border: none !important;
+    height: 4px !important;
+    margin: 1.8rem 0 !important;
+    background: repeating-linear-gradient(90deg, var(--pink-300) 0 8px, transparent 8px 16px) !important;
+}
+
+a {
+    color: var(--pink-600) !important;
+    font-weight: 800;
+}
+
+a:hover {
+    color: var(--pink-800) !important;
+}
+
+code {
+    background: var(--pink-100);
+    color: var(--pink-700);
+    padding: 0.1rem 0.4rem;
+    border-radius: 0;
+}
+
+::selection {
+    background: var(--pink-500);
+    color: #fff;
+}
+
+/* =========================================================
+   SIDEBAR — pink dengan garis pindai (scanline) retro
+   ========================================================= */
+
+[data-testid="stSidebar"] {
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 4px, transparent 4px 8px),
+        linear-gradient(175deg, #ff7eb6 0%, #ff4d94 50%, #d6256f 100%);
+    border-right: 4px solid var(--ink);
+    box-shadow: 6px 0 0 var(--pink-300);
+}
+
+[data-testid="stSidebar"]::after {
+    content: "★ ♥ ★ ♥ ★";
+    display: block;
+    text-align: center;
+    padding: 1.4rem 0 2rem;
+    font-family: var(--font-label);
+    font-size: 0.9rem;
+    letter-spacing: 8px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Teks di sidebar: hanya elemen tertentu yang diputihkan */
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #fff !important;
+    text-shadow: 2px 2px 0 var(--pink-800);
+}
+
+[data-testid="stSidebar"] h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.25;
+}
+
+[data-testid="stSidebar"] h1::after {
+    background: repeating-linear-gradient(90deg, #fff 0 8px, transparent 8px 16px);
+    width: 112px;
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    color: #fff !important;
+    opacity: 0.95;
+}
+
+/* Label widget "Navigasi" → label kecil pixel */
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    font-family: var(--font-label);
+    font-size: 0.72rem !important;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fff !important;
+    opacity: 0.9;
+}
+
+[data-testid="stSidebar"] hr {
+    background: repeating-linear-gradient(90deg, #fff 0 8px, transparent 8px 16px) !important;
+}
+
+/* ---------- Navigasi: tombol pixel ---------- */
+
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 0.7rem;
+}
+
+[data-testid="stSidebar"] label[data-baseweb="radio"] {
+    width: 100%;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 3px solid transparent;
+    border-image-source: var(--px-white);
+    border-image-slice: 1;
+    border-image-repeat: stretch;
+    background-clip: padding-box;
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.12s steps(2), background-color 0.12s steps(2);
+}
+
+[data-testid="stSidebar"] label[data-baseweb="radio"]:hover {
+    background-color: rgba(255, 255, 255, 0.32);
+    transform: translateX(4px);
+}
+
+[data-testid="stSidebar"] label[data-baseweb="radio"] p {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #fff !important;
+}
+
+[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) {
+    background-color: #fff;
+    border-image-source: var(--px-ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: translateX(6px);
+}
+
+[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) p {
+    color: var(--pink-700) !important;
+    font-weight: 700;
+}
+
+/* Panah kecil pada menu aktif */
+[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked)::before {
+    content: "▶";
+    color: var(--pink-600);
+    font-size: 0.75rem;
+    margin-right: 0.6rem;
+    align-self: center;
+}
+
+/* Sembunyikan bulatan radio bawaan (di seluruh aplikasi) */
+label[data-baseweb="radio"] > div:not([data-testid="stMarkdownContainer"]):not(:has([data-testid="stMarkdownContainer"])) {
+    display: none !important;
+}
+
+/* =========================================================
+   KARTU / CONTAINER BERBORDER
+   ========================================================= */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 3px solid transparent !important;
+    border-image-source: var(--px-ink) !important;
+    border-image-slice: 1 !important;
+    border-image-repeat: stretch !important;
+    background-clip: padding-box;
+    border-radius: 0 !important;
+    box-shadow: var(--shadow-hard);
+    transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--pink-300);
+}
+
+/* Kartu di dalam kartu (kartu meja, kartu menu) */
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--pink-50);
+    border-image-source: var(--px-pink) !important;
+    box-shadow: 4px 4px 0 var(--pink-200);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"]:hover {
+    transform: translate(-2px, -2px);
+    border-image-source: var(--px-ink) !important;
+    box-shadow: 6px 6px 0 var(--pink-300);
+}
+
+/* =========================================================
+   TOMBOL — bevel pixel retro
+   ========================================================= */
+
+button:is(
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondaryFormSubmit"],
+    [kind="secondary"],
+    [kind="secondaryFormSubmit"]
+) {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.4px;
+    padding: 0.5rem 1.2rem;
+    color: var(--pink-700);
+    background-color: #fff;
+    border: 3px solid transparent;
+    border-image-source: var(--px-ink);
+    border-image-slice: 1;
+    border-image-repeat: stretch;
+    background-clip: padding-box;
+    border-radius: 0;
+    box-shadow:
+        inset -4px -4px 0 var(--pink-100),
+        4px 4px 0 var(--ink);
+    transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), background-color 0.08s steps(2);
+}
+
+button:is(
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondaryFormSubmit"],
+    [kind="secondary"],
+    [kind="secondaryFormSubmit"]
+):hover {
+    background-color: var(--pink-100);
+    color: var(--pink-800);
+    transform: translate(-2px, -2px);
+    box-shadow:
+        inset -4px -4px 0 var(--pink-200),
+        6px 6px 0 var(--ink);
+}
+
+button:is(
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondaryFormSubmit"],
+    [kind="secondary"],
+    [kind="secondaryFormSubmit"]
+):active {
+    transform: translate(4px, 4px);
+    box-shadow: inset 4px 4px 0 var(--pink-200), 0 0 0 var(--ink);
+}
+
+/* Tombol utama */
+button:is(
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"],
+    [kind="primary"],
+    [kind="primaryFormSubmit"]
+) {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.4px;
+    padding: 0.5rem 1.2rem;
+    color: #fff !important;
+    background-color: var(--pink-500) !important;
+    border: 3px solid transparent !important;
+    border-image-source: var(--px-ink) !important;
+    border-image-slice: 1 !important;
+    border-image-repeat: stretch !important;
+    background-clip: padding-box !important;
+    border-radius: 0 !important;
+    text-shadow: 2px 2px 0 var(--pink-800);
+    box-shadow:
+        inset 4px 4px 0 rgba(255, 255, 255, 0.35),
+        inset -4px -4px 0 var(--pink-700),
+        4px 4px 0 var(--ink) !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), background-color 0.08s steps(2);
+}
+
+button:is(
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"],
+    [kind="primary"],
+    [kind="primaryFormSubmit"]
+):hover {
+    background-color: var(--pink-400) !important;
+    color: #fff !important;
+    transform: translate(-2px, -2px);
+    box-shadow:
+        inset 4px 4px 0 rgba(255, 255, 255, 0.45),
+        inset -4px -4px 0 var(--pink-700),
+        6px 6px 0 var(--ink) !important;
+}
+
+button:is(
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"],
+    [kind="primary"],
+    [kind="primaryFormSubmit"]
+):active {
+    transform: translate(4px, 4px);
+    box-shadow:
+        inset 4px 4px 0 var(--pink-700),
+        0 0 0 var(--ink) !important;
+}
+
+/* Kilatan pixel yang lewat berkala di tombol utama */
+button:is(
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"],
+    [kind="primary"]
+)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 16px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.45);
+    animation: kilat 3.6s steps(14) infinite;
+    pointer-events: none;
+}
+
+@keyframes kilat {
+    0%, 60% { left: -40%; }
+    100%    { left: 130%; }
+}
+
+/* Teks di dalam tombol selalu ikut warna tombol */
+button:is(
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondaryFormSubmit"],
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"]
+) p {
+    color: inherit !important;
+    font-family: inherit;
+    font-weight: inherit;
+    margin: 0;
+}
+
+/* Tombol nonaktif */
+button:disabled,
+button[disabled] {
+    opacity: 0.5 !important;
+    filter: grayscale(0.4);
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* Tombol Deploy di pojok kanan atas */
+[data-testid="stAppDeployButton"] button {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    color: var(--pink-700);
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--pink-300);
+}
+
+/* =========================================================
+   INPUT FORM
+   ========================================================= */
+
+/* Wadah input (berbagai versi Streamlit) */
+[data-testid="stTextInputRootElement"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stTextAreaRootElement"],
+[data-baseweb="input"],
+[data-baseweb="textarea"],
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    background-color: #fff !important;
+    border: 3px solid transparent !important;
+    border-image-source: var(--px-pink) !important;
+    border-image-slice: 1 !important;
+    border-image-repeat: stretch !important;
+    background-clip: padding-box !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 3px 0 var(--pink-100) !important;
+    transition: box-shadow 0.1s steps(2);
+}
+
+/* Elemen dalam yang tidak perlu bingkai ganda */
+[data-testid="stTextInputRootElement"] [data-baseweb="input"],
+[data-testid="stNumberInputContainer"] [data-baseweb="input"],
+[data-testid="stTextAreaRootElement"] [data-baseweb="textarea"],
+[data-baseweb="input"] [data-baseweb="base-input"],
+[data-baseweb="base-input"] {
+    background-color: transparent !important;
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+[data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stNumberInputContainer"]:focus-within,
+[data-testid="stTextAreaRootElement"]:focus-within,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+    border-image-source: var(--px-ink) !important;
+    box-shadow: 4px 4px 0 var(--pink-400) !important;
+}
+
+input, textarea {
+    color: var(--ink) !important;
+    font-weight: 600;
+    caret-color: var(--pink-600);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--pink-300) !important;
+    font-weight: 600;
+}
+
+/* Label widget */
+[data-testid="stWidgetLabel"] p {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 1rem !important;
+    color: var(--pink-700);
+}
+
+/* Tombol +/- number input */
+[data-testid="stNumberInputStepUp"],
+[data-testid="stNumberInputStepDown"] {
+    background: var(--pink-100) !important;
+    color: var(--pink-700) !important;
+    border-radius: 0 !important;
+}
+
+[data-testid="stNumberInputStepUp"]:hover,
+[data-testid="stNumberInputStepDown"]:hover {
+    background: var(--pink-400) !important;
+    color: #fff !important;
+}
+
+/* Dropdown */
+[data-baseweb="popover"] > div,
+[data-baseweb="menu"] {
+    background: #fff !important;
+    border: 3px solid var(--ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 5px 0 var(--pink-300) !important;
+}
+
+[data-baseweb="menu"] li {
+    font-weight: 700;
+}
+
+[data-baseweb="menu"] li:hover,
+[data-baseweb="menu"] [aria-selected="true"] {
+    background: var(--pink-100) !important;
+    color: var(--pink-700) !important;
+}
+
+/* Radio horizontal di area utama (metode pembayaran) */
+[data-testid="stMain"] label[data-baseweb="radio"] {
+    padding: 0.4rem 1rem;
+    margin-right: 0.4rem;
+    background-color: #fff;
+    border: 3px solid transparent;
+    border-image-source: var(--px-pink);
+    border-image-slice: 1;
+    background-clip: padding-box;
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.1s steps(2);
+}
+
+[data-testid="stMain"] label[data-baseweb="radio"]:hover {
+    transform: translate(-1px, -1px);
+    background-color: var(--pink-100);
+}
+
+[data-testid="stMain"] label[data-baseweb="radio"] p {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    color: var(--pink-700);
+}
+
+[data-testid="stMain"] label[data-baseweb="radio"]:has(input:checked) {
+    background-color: var(--pink-500);
+    border-image-source: var(--px-ink);
+    box-shadow: inset -3px -3px 0 var(--pink-700), 3px 3px 0 var(--ink);
+}
+
+[data-testid="stMain"] label[data-baseweb="radio"]:has(input:checked) p {
+    color: #fff !important;
+}
+
+/* Checkbox */
+[data-baseweb="checkbox"] span:first-child {
+    border-radius: 0 !important;
+}
+
+/* Form */
+[data-testid="stForm"] {
+    background: var(--pink-50);
+    border: 3px dashed var(--pink-300) !important;
+    border-radius: 0 !important;
+    padding: 1.4rem;
+}
+
+/* Upload file */
+[data-testid="stFileUploaderDropzone"] {
+    background:
+        linear-gradient(45deg, var(--pink-100) 25%, transparent 25%, transparent 75%, var(--pink-100) 75%) 0 0 / 24px 24px,
+        linear-gradient(45deg, var(--pink-100) 25%, transparent 25%, transparent 75%, var(--pink-100) 75%) 12px 12px / 24px 24px,
+        #fff;
+    border: 3px dashed var(--pink-400);
+    border-radius: 0;
+}
+
+/* =========================================================
+   TAB — segmented control pixel
+   ========================================================= */
+
+[data-baseweb="tab-list"] {
+    gap: 6px;
+    padding: 6px;
+    width: fit-content;
+    max-width: 100%;
+    background-color: #fff;
+    border: 3px solid transparent;
+    border-image-source: var(--px-ink);
+    border-image-slice: 1;
+    border-image-repeat: stretch;
+    background-clip: padding-box;
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--pink-300);
+}
+
+button[data-baseweb="tab"],
+[data-testid="stTabs"] [role="tab"] {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    padding: 0.4rem 1.2rem;
+    background: transparent;
+    border-radius: 0;
+    transition: background-color 0.1s steps(2);
+}
+
+button[data-baseweb="tab"] p,
+[data-testid="stTabs"] [role="tab"] p {
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 1.05rem !important;
+    color: var(--pink-700) !important;
+    margin: 0;
+}
+
+button[data-baseweb="tab"]:hover,
+[data-testid="stTabs"] [role="tab"]:hover {
+    background: var(--pink-100);
+}
+
+button[data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+    background: var(--pink-500) !important;
+    box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.35), inset -3px -3px 0 var(--pink-700);
+}
+
+button[data-baseweb="tab"][aria-selected="true"] p,
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {
+    color: #fff !important;
+    text-shadow: 2px 2px 0 var(--pink-800);
+}
+
+/* Hilangkan garis biru bawaan di bawah tab */
+[data-baseweb="tab-highlight"],
+[data-baseweb="tab-border"] {
+    display: none !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+/* =========================================================
+   METRIC — kartu skor ala game
+   ========================================================= */
+
+[data-testid="stMetric"] {
+    position: relative;
+    padding: 1.1rem 1.3rem 1.1rem 1.7rem;
+    background-color: #fff;
+    border: 3px solid transparent;
+    border-image-source: var(--px-ink);
+    border-image-slice: 1;
+    border-image-repeat: stretch;
+    background-clip: padding-box;
+    border-radius: 0;
+    box-shadow: inset 12px 0 0 var(--pink-500), 5px 5px 0 var(--pink-300);
+    transition: transform 0.1s steps(2);
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translate(-2px, -2px);
+}
+
+/* Hati pixel dibuat dari box-shadow */
+[data-testid="stMetric"]::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    right: 40px;
+    width: 4px;
+    height: 4px;
+    background: var(--pink-300);
+    box-shadow:
+        4px 0 0 var(--pink-300), 12px 0 0 var(--pink-300), 16px 0 0 var(--pink-300),
+        -4px 4px 0 var(--pink-300), 0 4px 0 var(--pink-300), 4px 4px 0 var(--pink-300), 8px 4px 0 var(--pink-300),
+        12px 4px 0 var(--pink-300), 16px 4px 0 var(--pink-300), 20px 4px 0 var(--pink-300),
+        -4px 8px 0 var(--pink-300), 0 8px 0 var(--pink-300), 4px 8px 0 var(--pink-300), 8px 8px 0 var(--pink-300),
+        12px 8px 0 var(--pink-300), 16px 8px 0 var(--pink-300), 20px 8px 0 var(--pink-300),
+        0 12px 0 var(--pink-300), 4px 12px 0 var(--pink-300), 8px 12px 0 var(--pink-300),
+        12px 12px 0 var(--pink-300), 16px 12px 0 var(--pink-300),
+        4px 16px 0 var(--pink-300), 8px 16px 0 var(--pink-300), 12px 16px 0 var(--pink-300),
+        8px 20px 0 var(--pink-300);
+    opacity: 0.8;
+}
+
+[data-testid="stMetricLabel"] p {
+    font-family: var(--font-label);
+    font-size: 0.7rem !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--pink-600);
+}
+
+[data-testid="stMetricValue"] {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    color: var(--pink-700);
+}
+
+/* =========================================================
+   ALERT & TOAST
+   ========================================================= */
+
+[data-testid="stAlertContainer"],
+[data-testid="stAlert"]:not(:has([data-testid="stAlertContainer"])) {
+    border: 3px solid transparent !important;
+    border-image-slice: 1 !important;
+    border-image-repeat: stretch !important;
+    background-clip: padding-box !important;
+    border-radius: 0 !important;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 rgba(92, 10, 51, 0.12);
+}
+
+[data-testid="stAlert"]:has([data-testid="stAlertContainer"]) {
+    background: transparent;
+    border: none;
+}
+
+/* Info → pink */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]),
+[data-testid="stAlert"]:not(:has([data-testid="stAlertContainer"])):has([data-testid="stAlertContentInfo"]) {
+    background-color: var(--pink-100) !important;
+    border-image-source: var(--px-ink) !important;
+    color: var(--pink-800);
+}
+
+/* Success → mint */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
+[data-testid="stAlert"]:not(:has([data-testid="stAlertContainer"])):has([data-testid="stAlertContentSuccess"]) {
+    background-color: var(--mint) !important;
+    border-image-source: var(--px-mint) !important;
+    color: #0f5c3a;
+}
+
+/* Warning → peach */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]),
+[data-testid="stAlert"]:not(:has([data-testid="stAlertContainer"])):has([data-testid="stAlertContentWarning"]) {
+    background-color: var(--peach) !important;
+    border-image-source: var(--px-peach) !important;
+    color: #7a3410;
+}
+
+/* Error → berry */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]),
+[data-testid="stAlert"]:not(:has([data-testid="stAlertContainer"])):has([data-testid="stAlertContentError"]) {
+    background-color: #ffd3de !important;
+    border-image-source: var(--px-error) !important;
+    color: #8a0d2f;
+}
+
+/* Alert di dalam kartu meja → lencana kecil */
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stAlertContainer"] {
+    text-align: center;
+    padding: 0.15rem 0.6rem;
+    font-family: var(--font-pixel);
+    box-shadow: none;
+}
+
+/* Toast */
+[data-testid="stToast"],
+[data-testid="stToastContainer"] > div {
+    background: #fff !important;
+    color: var(--pink-800) !important;
+    font-weight: 700;
+    border: 3px solid var(--ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 5px 0 var(--pink-400) !important;
+    animation: muncul 0.35s steps(5);
+}
+
+@keyframes muncul {
+    0%   { transform: translateY(24px); opacity: 0; }
+    100% { transform: translateY(0);    opacity: 1; }
+}
+
+/* =========================================================
+   TABEL / DATAFRAME
+   ========================================================= */
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background-color: #fff;
+    border: 3px solid transparent;
+    border-image-source: var(--px-ink);
+    border-image-slice: 1;
+    border-image-repeat: stretch;
+    background-clip: padding-box;
+    border-radius: 0;
+    box-shadow: 5px 5px 0 var(--pink-300);
+    overflow: visible;
+}
+
+/* Toolbar kecil (cari / download / fullscreen) saat tabel disorot */
+[data-testid="stElementToolbar"] {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--pink-300);
+    padding: 1px;
+}
+
+[data-testid="stElementToolbar"] button {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pink-700);
+}
+
+[data-testid="stElementToolbar"] button:hover {
+    background: var(--pink-100);
+    color: var(--pink-800);
+}
+
+/* =========================================================
+   CHART & LAIN-LAIN
+   ========================================================= */
+
+[data-testid="stArrowVegaLiteChart"],
+[data-testid="stVegaLiteChart"] {
+    background: rgba(255, 255, 255, 0.9);
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    padding: 1rem;
+    box-shadow: 5px 5px 0 var(--pink-300);
+}
+
+[data-testid="stExpander"] {
+    border: 3px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+/* =========================================================
+   SCROLLBAR PIXEL
+   ========================================================= */
+
+::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--pink-100);
+    border-left: 3px solid var(--ink);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--pink-500);
+    border: 3px solid var(--ink);
+    box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.4);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--pink-400);
+}
+
+/* =========================================================
+   RESPONSIF & AKSESIBILITAS
+   ========================================================= */
+
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem !important;
+    }
+
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    [data-baseweb="tab-list"] {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
