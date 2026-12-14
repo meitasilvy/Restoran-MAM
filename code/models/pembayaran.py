@@ -23,9 +23,25 @@ class Pembayaran(ABC):
     def status(self):
         return self.__status
 
+    def _pastikan_belum_lunas(self):
+        if self.__status == "Lunas":
+            raise ValueError("Pembayaran ini sudah lunas.")
+
     def _cek_total(self, total):
-        if total < 0:
-            raise ValueError("Total tidak boleh negatif.")
+        if (
+            not isinstance(total, (int, float))
+            or isinstance(total, bool)
+            or total < 0
+        ):
+            raise ValueError("Total pembayaran tidak valid.")
+
+    def _cek_nominal(self, nominal):
+        if (
+            not isinstance(nominal, (int, float))
+            or isinstance(nominal, bool)
+            or nominal < 0
+        ):
+            raise ValueError("Nominal pembayaran tidak valid.")
 
     def _set_total(self, total):
         self.__total = total
@@ -54,10 +70,13 @@ class PembayaranTunai(Pembayaran):
         return self.__uang_diterima
 
     def proses_bayar(self, total, nominal=None):
+        self._pastikan_belum_lunas()
         self._cek_total(total)
 
         if nominal is None:
             raise ValueError("Nominal uang harus diisi.")
+
+        self._cek_nominal(nominal)
 
         if nominal < total:
             raise UangKurangError(
@@ -67,6 +86,7 @@ class PembayaranTunai(Pembayaran):
         self._set_total(total)
         self.__uang_diterima = nominal
         self._set_lunas()
+
         return self.hitung_kembalian()
 
     def hitung_kembalian(self):
@@ -84,8 +104,10 @@ class PembayaranTunai(Pembayaran):
 class PembayaranQRIS(Pembayaran):
     def __init__(self, id_bayar=None, provider="QRIS"):
         super().__init__(id_bayar)
-        if not provider or not provider.strip():
+
+        if not isinstance(provider, str) or not provider.strip():
             raise ValueError("Provider tidak boleh kosong.")
+
         self.__provider = provider.strip()
         self.__kode_qr = f"QR-{self.__provider.upper()}-{id_bayar}"
 
@@ -98,15 +120,20 @@ class PembayaranQRIS(Pembayaran):
         return self.__kode_qr
 
     def proses_bayar(self, total, nominal=None):
+        self._pastikan_belum_lunas()
         self._cek_total(total)
 
-        if nominal is not None and nominal < total:
-            raise UangKurangError(
-                f"Uang kurang: total Rp{total:,}, dibayar Rp{nominal:,}."
-            )
+        if nominal is not None:
+            self._cek_nominal(nominal)
+
+            if nominal < total:
+                raise UangKurangError(
+                    f"Uang kurang: total Rp{total:,}, dibayar Rp{nominal:,}."
+                )
 
         self._set_total(total)
         self._set_lunas()
+
         return 0
 
     def info(self):
@@ -121,12 +148,19 @@ class PembayaranQRIS(Pembayaran):
 class PembayaranDebit(Pembayaran):
     def __init__(self, id_bayar=None, nomor_kartu=None, bank=None):
         super().__init__(id_bayar)
-        if nomor_kartu is not None and not (
-            nomor_kartu.isdigit() and 12 <= len(nomor_kartu) <= 19
-        ):
-            raise ValueError("Nomor kartu harus 12-19 digit angka.")
-        if bank is not None and not bank.strip():
-            raise ValueError("Bank tidak boleh kosong.")
+
+        if nomor_kartu is not None:
+            if (
+                not isinstance(nomor_kartu, str)
+                or not nomor_kartu.isdigit()
+                or not 12 <= len(nomor_kartu) <= 19
+            ):
+                raise ValueError("Nomor kartu harus 12-19 digit angka.")
+
+        if bank is not None:
+            if not isinstance(bank, str) or not bank.strip():
+                raise ValueError("Bank tidak boleh kosong.")
+
         self.__nomor_kartu = nomor_kartu
         self.__bank = bank.strip() if bank else None
 
@@ -138,18 +172,27 @@ class PembayaranDebit(Pembayaran):
     def nomor_kartu_tersamar(self):
         if self.__nomor_kartu is None:
             return "-"
-        return "*" * (len(self.__nomor_kartu) - 4) + self.__nomor_kartu[-4:]
+
+        return (
+            "*" * (len(self.__nomor_kartu) - 4)
+            + self.__nomor_kartu[-4:]
+        )
 
     def proses_bayar(self, total, nominal=None):
+        self._pastikan_belum_lunas()
         self._cek_total(total)
 
-        if nominal is not None and nominal < total:
-            raise UangKurangError(
-                f"Uang kurang: total Rp{total:,}, dibayar Rp{nominal:,}."
-            )
+        if nominal is not None:
+            self._cek_nominal(nominal)
+
+            if nominal < total:
+                raise UangKurangError(
+                    f"Uang kurang: total Rp{total:,}, dibayar Rp{nominal:,}."
+                )
 
         self._set_total(total)
         self._set_lunas()
+
         return 0
 
     def info(self):
