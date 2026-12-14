@@ -1,9 +1,20 @@
+
 import html
 from datetime import datetime
 
 import streamlit as st
 
-from auth import cek_login, tampilkan_login, logout_admin
+from auth import (
+    cek_login,
+    cek_login_pelanggan,
+    tampilkan_login,
+    logout_admin,
+)
+
+from halaman_pelanggan import (
+    halaman_pelanggan,
+    simpan_transaksi_dan_stok,
+)
 
 from database.spreadsheet import (
     muat_menu_excel,
@@ -26,8 +37,11 @@ from database.spreadsheet import (
 
 from models.menu import Makanan, Minuman, StokHabisError
 from models.pelanggan import Pelanggan
-from models.meja import MejaTerpakaiError
-from models.pesanan import Pesanan, PesananError, ItemTidakDitemukanError
+from models.pesanan import (
+    Pesanan,
+    PesananError,
+    ItemTidakDitemukanError,
+)
 from models.pembayaran import (
     PembayaranTunai,
     PembayaranQRIS,
@@ -36,13 +50,21 @@ from models.pembayaran import (
 )
 
 
+# =========================================================
+# KONFIGURASI APLIKASI
+# =========================================================
+
 st.set_page_config(
     page_title="Restoran MAM",
     page_icon="🍽️",
     layout="wide",
 )
 
-# Memuat desain CSS
+
+# =========================================================
+# MEMUAT CSS
+# =========================================================
+
 with open("assets/style.css", encoding="utf-8") as file:
     css = file.read()
 
@@ -52,61 +74,22 @@ st.markdown(
 )
 
 
+# =========================================================
+# PEMERIKSAAN HAK AKSES
+# =========================================================
+
+if cek_login_pelanggan():
+    halaman_pelanggan()
+    st.stop()
+
 if not cek_login():
     tampilkan_login()
     st.stop()
 
 
-st.sidebar.title("🍽️ Restoran MAM")
-st.sidebar.caption("Sistem Manajemen Restoran")
-
-halaman = st.sidebar.radio(
-    "Navigasi",
-    [
-        "Laporan & Riwayat",
-        "Kasir",
-        "Manajemen Menu"
-    ]
-)
-
-st.sidebar.divider()
-st.sidebar.button(
-    "Logout",
-    use_container_width=True,
-    on_click=logout_admin
-)
-
-
-if "daftar_menu" not in st.session_state:
-    st.session_state.daftar_menu = muat_menu_excel()
-
-if "pesanan_aktif" not in st.session_state:
-    st.session_state.pesanan_aktif = None
-
-if "pesanan_selesai" not in st.session_state:
-    st.session_state.pesanan_selesai = None
-
-if "nomor_pelanggan" not in st.session_state:
-    st.session_state.nomor_pelanggan = 1
-
-if "nomor_pembayaran" not in st.session_state:
-    st.session_state.nomor_pembayaran = 1
-
-if "tanggal_pembayaran" not in st.session_state:
-    st.session_state.tanggal_pembayaran = None
-
-if "notif" not in st.session_state:
-    st.session_state.notif = None
-
-if "menu_dihapus" not in st.session_state:
-    st.session_state.menu_dihapus = None
-
-if "penghuni_meja" not in st.session_state:
-    st.session_state.penghuni_meja = {}
-
-if "uang_tunai" not in st.session_state:
-    st.session_state.uang_tunai = 0
-
+# =========================================================
+# FORMAT DATA
+# =========================================================
 
 LABEL_PEDAS = {
     0: "Tidak pedas",
@@ -154,22 +137,148 @@ def deskripsi_item(detail):
 
 
 def tampilkan_notifikasi():
-    if st.session_state.notif:
+    if st.session_state.get("notif"):
         ikon, pesan = st.session_state.notif
         st.toast(pesan, icon=ikon)
         st.session_state.notif = None
 
 
 # =========================================================
+# INISIALISASI SESSION STATE ADMIN
+# =========================================================
+
+if "daftar_menu" not in st.session_state:
+    st.session_state.daftar_menu = muat_menu_excel()
+
+if "pesanan_aktif" not in st.session_state:
+    st.session_state.pesanan_aktif = None
+
+if "pesanan_selesai" not in st.session_state:
+    st.session_state.pesanan_selesai = None
+
+if "nomor_pelanggan" not in st.session_state:
+    st.session_state.nomor_pelanggan = 1
+
+if "nomor_pembayaran" not in st.session_state:
+    st.session_state.nomor_pembayaran = 1
+
+if "tanggal_pembayaran" not in st.session_state:
+    st.session_state.tanggal_pembayaran = None
+
+if "notif" not in st.session_state:
+    st.session_state.notif = None
+
+if "menu_dihapus" not in st.session_state:
+    st.session_state.menu_dihapus = None
+
+if "penghuni_meja" not in st.session_state:
+    st.session_state.penghuni_meja = {}
+
+if "uang_tunai" not in st.session_state:
+    st.session_state.uang_tunai = 0
+
+
+# =========================================================
+# NAVIGASI ADMIN
+# =========================================================
+
+st.sidebar.title("🍽️ Restoran MAM")
+st.sidebar.caption("ADMINISTRATOR")
+
+st.sidebar.divider()
+
+halaman = st.sidebar.radio(
+    "MENU UTAMA",
+    [
+        "Dashboard",
+        "Kasir",
+        "Manajemen Menu",
+        "Laporan & Riwayat",
+    ],
+    key="navigasi_admin"
+)
+
+st.sidebar.divider()
+
+st.sidebar.caption("Sistem Manajemen Restoran")
+
+st.sidebar.button(
+    "Keluar dari Admin",
+    use_container_width=True,
+    on_click=logout_admin
+)
+
+
+# =========================================================
 # STATUS MEJA
 # =========================================================
+
+def aksi_kosongkan_meja(nomor_meja):
+    try:
+        # Periksa kembali status terbaru dari Excel.
+        daftar_meja = muat_daftar_meja()
+
+        meja_ditemukan = next(
+            (
+                meja for meja in daftar_meja
+                if meja.nomor == nomor_meja
+            ),
+            None
+        )
+
+        if meja_ditemukan is None:
+            raise ValueError(
+                f"Meja {nomor_meja} tidak ditemukan."
+            )
+
+        if meja_ditemukan.is_tersedia():
+            st.session_state.notif = (
+                "ℹ️",
+                f"Meja {nomor_meja} sudah tersedia."
+            )
+            return
+
+        # Jangan kosongkan meja yang masih memiliki
+        # pesanan admin yang belum selesai.
+        pesanan_aktif = st.session_state.pesanan_aktif
+
+        if (
+            pesanan_aktif is not None
+            and pesanan_aktif.meja is not None
+            and pesanan_aktif.meja.nomor == nomor_meja
+        ):
+            raise ValueError(
+                "Pesanan pada meja ini masih berlangsung."
+            )
+
+        simpan_status_meja_excel(
+            nomor_meja,
+            "Tersedia"
+        )
+
+        st.session_state.penghuni_meja.pop(
+            nomor_meja,
+            None
+        )
+
+        st.session_state.notif = (
+            "🪑",
+            f"Meja {nomor_meja} berhasil dikosongkan."
+        )
+
+    except Exception as error:
+        st.session_state.notif = (
+            "⚠️",
+            str(error)
+        )
 
 
 def tampilkan_panel_meja():
     daftar_meja = muat_daftar_meja()
 
     tersedia = sum(
-        1 for meja in daftar_meja if meja.is_tersedia()
+        1 for meja in daftar_meja
+        if meja.is_tersedia()
     )
 
     pesanan_aktif = st.session_state.pesanan_aktif
@@ -181,15 +290,18 @@ def tampilkan_panel_meja():
         )
 
         st.caption(
-            "Pelanggan mengambil nomor meja di kasir dan "
-            "mengembalikannya ke rak setelah selesai makan. "
-            "Kasir mengonfirmasi pengembalian melalui aplikasi."
+            "Pelanggan memilih meja yang tersedia. "
+            "Admin mengosongkan meja setelah pelanggan selesai "
+            "dan meja sudah dibersihkan."
         )
 
-        # Maksimal 5 kartu meja dalam satu baris
         jumlah_kolom = 5
 
-        for awal in range(0, len(daftar_meja), jumlah_kolom):
+        for awal in range(
+            0,
+            len(daftar_meja),
+            jumlah_kolom
+        ):
             kolom = st.columns(
                 jumlah_kolom,
                 gap="medium"
@@ -218,63 +330,56 @@ def tampilkan_panel_meja():
 
                             st.error(
                                 f"Terisi ({nama})"
-                                if nama else "Terisi"
+                                if nama
+                                else "Terisi"
                             )
 
                             pesanan_ini = (
                                 pesanan_aktif is not None
-                                and pesanan_aktif.meja.nomor
-                                == meja.nomor
+                                and pesanan_aktif.meja is not None
+                                and pesanan_aktif.meja.nomor == meja.nomor
                             )
 
                             if not pesanan_ini:
                                 st.button(
-                                    "Nomor Dikembalikan",
+                                    "Kosongkan Meja",
                                     key=f"kosongkan_{meja.nomor}",
                                     use_container_width=True,
                                     on_click=aksi_kosongkan_meja,
-                                    args=(meja.nomor,)
+                                    args=(meja.nomor,),
                                 )
 
 
 def tampilkan_header(tahap):
     st.title("🍽️ Sistem Manajemen Restoran")
+
     st.caption(
         f"Tahap {tahap} dari 4 — Pemesanan dan Pembayaran"
     )
+
     tampilkan_panel_meja()
     tampilkan_notifikasi()
-
-
-def aksi_kosongkan_meja(nomor_meja):
-    try:
-        simpan_status_meja_excel(
-            nomor_meja,
-            "Tersedia"
-        )
-
-        st.session_state.penghuni_meja.pop(
-            nomor_meja,
-            None
-        )
-
-        st.session_state.notif = (
-            "🪑",
-            f"Nomor meja {nomor_meja} berhasil dikembalikan. "
-            "Meja sekarang tersedia."
-        )
-
-    except Exception as error:
-        st.session_state.notif = ("⚠️", str(error))
 
 
 # =========================================================
 # AKSI PESANAN
 # =========================================================
 
-def aksi_tambah(menu, kunci_jumlah, kunci_ukuran=None, kunci_pedas=None):
+def aksi_tambah(
+    menu,
+    kunci_jumlah,
+    kunci_ukuran=None,
+    kunci_pedas=None
+):
     pesanan = st.session_state.pesanan_aktif
     jumlah = st.session_state[kunci_jumlah]
+
+    if pesanan is None:
+        st.session_state.notif = (
+            "⚠️",
+            "Tidak ada pesanan aktif."
+        )
+        return
 
     try:
         if kunci_ukuran:
@@ -283,6 +388,7 @@ def aksi_tambah(menu, kunci_jumlah, kunci_ukuran=None, kunci_pedas=None):
                 jumlah,
                 ukuran=st.session_state[kunci_ukuran]
             )
+
         else:
             pesanan.tambah_item(
                 menu,
@@ -291,31 +397,51 @@ def aksi_tambah(menu, kunci_jumlah, kunci_ukuran=None, kunci_pedas=None):
             )
 
         st.session_state[kunci_jumlah] = 1
+
         st.session_state.notif = (
             "✅",
             f"{menu.nama} sebanyak {jumlah} berhasil ditambahkan."
         )
 
-    except (ValueError, StokHabisError, PesananError) as error:
-        st.session_state.notif = ("⚠️", str(error))
+    except (
+        ValueError,
+        StokHabisError,
+        PesananError
+    ) as error:
+        st.session_state.notif = (
+            "⚠️",
+            str(error)
+        )
 
 
 def aksi_hapus(menu):
     pesanan = st.session_state.pesanan_aktif
 
+    if pesanan is None:
+        return
+
     try:
         pesanan.hapus_item(menu)
+
         st.session_state.notif = (
             "🗑️",
             f"{menu.nama} dihapus dari keranjang."
         )
+
     except (
         ItemTidakDitemukanError,
         PesananError,
         ValueError
     ) as error:
-        st.session_state.notif = ("⚠️", str(error))
+        st.session_state.notif = (
+            "⚠️",
+            str(error)
+        )
 
+
+# =========================================================
+# PEMBATALAN PESANAN ADMIN
+# =========================================================
 
 def aksi_batal():
     pesanan = st.session_state.pesanan_aktif
@@ -323,14 +449,82 @@ def aksi_batal():
     if pesanan is None:
         return
 
-    try:
-        for detail in pesanan.detail_pesanan:
-            detail.menu.tambah_stok(detail.jumlah)
+    daftar_detail = pesanan.detail_pesanan
 
-            simpan_stok_menu_excel(
-                detail.menu.id_menu,
-                detail.menu.stok
+    if not daftar_detail:
+        pesanan.batalkan()
+
+        st.session_state.pesanan_aktif = None
+        st.session_state.uang_tunai = 0
+
+        st.session_state.notif = (
+            "✅",
+            "Pesanan dibatalkan. Meja tetap terisi sampai admin mengosongkannya."
+        )
+        return
+
+    try:
+        jumlah_per_menu = {}
+
+        for detail in daftar_detail:
+            id_menu = str(detail.menu.id_menu)
+
+            if id_menu not in jumlah_per_menu:
+                jumlah_per_menu[id_menu] = {
+                    "jumlah": 0,
+                    "menu": detail.menu,
+                }
+
+            jumlah_per_menu[id_menu]["jumlah"] += detail.jumlah
+
+        menu_database = {}
+
+        for daftar in muat_menu_excel().values():
+            for menu in daftar:
+                menu_database[str(menu.id_menu)] = menu
+
+        stok_lama = {}
+        stok_baru = {}
+
+        for id_menu, data in jumlah_per_menu.items():
+            menu_db = menu_database.get(id_menu)
+
+            if menu_db is None:
+                raise ValueError(
+                    f"Menu {id_menu} tidak ditemukan."
+                )
+
+            stok_lama[id_menu] = menu_db.stok
+            stok_baru[id_menu] = (
+                menu_db.stok + data["jumlah"]
             )
+
+        berhasil_disimpan = []
+
+        try:
+            for id_menu, stok in stok_baru.items():
+                simpan_stok_menu_excel(
+                    id_menu,
+                    stok
+                )
+
+                berhasil_disimpan.append(id_menu)
+
+        except Exception as error:
+            for id_menu in reversed(berhasil_disimpan):
+                try:
+                    simpan_stok_menu_excel(
+                        id_menu,
+                        stok_lama[id_menu]
+                    )
+                except Exception:
+                    st.error(
+                        f"Pemulihan stok menu {id_menu} gagal."
+                    )
+
+            raise error
+
+        pesanan.batalkan()
 
         st.session_state.pesanan_aktif = None
         st.session_state.uang_tunai = 0
@@ -338,13 +532,16 @@ def aksi_batal():
         st.session_state.notif = (
             "✅",
             "Pesanan dibatalkan dan stok dikembalikan. "
-            "Meja tetap terisi sampai nomor meja dikembalikan."
+            "Meja tetap terisi sampai admin mengosongkannya."
         )
 
         muat_ulang_menu()
 
     except Exception as error:
-        st.session_state.notif = ("⚠️", str(error))
+        st.session_state.notif = (
+            "⚠️",
+            f"Gagal membatalkan pesanan: {error}"
+        )
 
 
 def aksi_uang_pas(total):
@@ -358,23 +555,21 @@ def aksi_pesanan_baru():
 
 
 # =========================================================
-# DASHBOARD DAN RIWAYAT
+# DASHBOARD
 # =========================================================
 
 def halaman_dashboard():
-    st.title("📊 Laporan & Riwayat Restoran MAM")
+    st.title("📊 Dashboard Restoran MAM")
 
     st.caption(
-        f"Ringkasan penjualan hari ini "
-        f"({datetime.now().strftime('%d-%m-%Y')}). "
-        "Grafik dan riwayat tetap mencakup seluruh tanggal."
+        f"Ringkasan aktivitas restoran "
+        f"({datetime.now().strftime('%d-%m-%Y')})."
     )
 
     laporan = muat_ringkasan_dashboard_excel()
     daftar_harian = muat_penjualan_harian_excel()
-    daftar_transaksi = muat_riwayat_transaksi_excel()
 
-    st.subheader("📌 Ringkasan Penjualan Hari Ini")
+    st.subheader("Ringkasan Penjualan Hari Ini")
 
     kolom = st.columns(4)
 
@@ -394,7 +589,7 @@ def halaman_dashboard():
     )
 
     kolom[3].metric(
-        "Rata-rata Transaksi Hari Ini",
+        "Rata-rata Transaksi",
         format_rupiah(laporan["rata_rata_transaksi"])
     )
 
@@ -428,6 +623,27 @@ def halaman_dashboard():
             y_label="Pendapatan (Rp)"
         )
 
+    else:
+        st.info("Belum ada data penjualan.")
+
+    st.divider()
+
+    tampilkan_panel_meja()
+
+
+# =========================================================
+# LAPORAN DAN RIWAYAT
+# =========================================================
+
+def halaman_laporan():
+    st.title("📚 Laporan & Riwayat Transaksi")
+
+    daftar_harian = muat_penjualan_harian_excel()
+    daftar_transaksi = muat_riwayat_transaksi_excel()
+
+    st.subheader("Detail Penjualan Harian")
+
+    if daftar_harian:
         data_tabel = [
             {
                 "Tanggal": data["tanggal"],
@@ -436,8 +652,6 @@ def halaman_dashboard():
             }
             for data in daftar_harian
         ]
-
-        st.subheader("📋 Detail Penjualan Harian")
 
         st.dataframe(
             data_tabel,
@@ -449,8 +663,7 @@ def halaman_dashboard():
         st.info("Belum ada data penjualan.")
 
     st.divider()
-
-    st.subheader("📚 Riwayat Transaksi")
+    st.subheader("Riwayat Transaksi")
 
     if not daftar_transaksi:
         st.info("Belum ada transaksi yang tercatat.")
@@ -602,7 +815,7 @@ def halaman_manajemen_menu():
         for menu in daftar:
             cocok_pencarian = (
                 pencarian.lower() in menu.nama.lower()
-                or pencarian.lower() in menu.id_menu.lower()
+                or pencarian.lower() in str(menu.id_menu).lower()
             )
 
             cocok_kategori = (
@@ -644,6 +857,7 @@ def halaman_manajemen_menu():
                 use_container_width=True,
                 hide_index=True
             )
+
         else:
             st.info("Menu tidak ditemukan.")
 
@@ -684,12 +898,16 @@ def halaman_manajemen_menu():
 
             if not id_menu or not nama:
                 st.error("ID dan nama menu harus diisi.")
+
             elif harga <= 0:
                 st.error("Harga harus lebih dari 0.")
+
             elif any(
-                menu.id_menu == id_menu for menu in semua_menu()
+                str(menu.id_menu).upper() == id_menu
+                for menu in semua_menu()
             ):
                 st.error("ID menu sudah digunakan.")
+
             else:
                 try:
                     tambah_menu_excel(
@@ -702,11 +920,14 @@ def halaman_manajemen_menu():
                     )
 
                     muat_ulang_menu()
+
                     st.success("Menu berhasil ditambahkan.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(f"Gagal menambahkan menu: {error}")
+                    st.error(
+                        f"Gagal menambahkan menu: {error}"
+                    )
 
     with tab_edit:
         st.subheader("Edit Menu")
@@ -757,6 +978,7 @@ def halaman_manajemen_menu():
             if simpan_edit:
                 if not nama_baru.strip():
                     st.error("Nama menu harus diisi.")
+
                 else:
                     try:
                         ubah_menu_excel(
@@ -768,11 +990,15 @@ def halaman_manajemen_menu():
                         )
 
                         muat_ulang_menu()
+
                         st.success("Menu berhasil diperbarui.")
                         st.rerun()
 
                     except Exception as error:
-                        st.error(f"Gagal mengubah menu: {error}")
+                        st.error(
+                            f"Gagal mengubah menu: {error}"
+                        )
+
         else:
             st.info("Belum ada menu.")
 
@@ -805,11 +1031,15 @@ def halaman_manajemen_menu():
                     )
 
                     muat_ulang_menu()
+
                     st.success("Menu berhasil dihapus.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(f"Gagal menghapus menu: {error}")
+                    st.error(
+                        f"Gagal menghapus menu: {error}"
+                    )
+
         else:
             st.info("Belum ada menu.")
 
@@ -834,11 +1064,14 @@ def halaman_manajemen_menu():
 
                     st.session_state.menu_dihapus = None
                     muat_ulang_menu()
+
                     st.success("Menu berhasil dipulihkan.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(f"Gagal memulihkan menu: {error}")
+                    st.error(
+                        f"Gagal memulihkan menu: {error}"
+                    )
 
     st.divider()
     st.subheader("🗄️ Backup dan Pemulihan Database")
@@ -890,26 +1123,36 @@ def halaman_manajemen_menu():
             use_container_width=True
         ):
             try:
-                pulihkan_backup_excel(file_backup.getvalue())
+                pulihkan_backup_excel(
+                    file_backup.getvalue()
+                )
+
                 muat_ulang_menu()
+
                 st.session_state.pesanan_aktif = None
                 st.session_state.pesanan_selesai = None
                 st.session_state.penghuni_meja = {}
+
                 st.success("Database berhasil dipulihkan.")
                 st.rerun()
 
             except Exception as error:
-                st.error(f"Gagal memulihkan database: {error}")
+                st.error(
+                    f"Gagal memulihkan database: {error}"
+                )
 
 
 # =========================================================
-# MEMULAI PESANAN
+# MEMULAI PESANAN KASIR
 # =========================================================
 
 def halaman_mulai():
     tampilkan_header(1)
 
-    kiri, kanan = st.columns([3, 2], gap="large")
+    kiri, kanan = st.columns(
+        [3, 2],
+        gap="large"
+    )
 
     with kiri:
         with st.container(border=True):
@@ -936,8 +1179,10 @@ def halaman_mulai():
                 )
 
             semua_meja = muat_daftar_meja()
+
             peta_meja = {
-                meja.nomor: meja for meja in semua_meja
+                meja.nomor: meja
+                for meja in semua_meja
             }
 
             meja_tersedia = [
@@ -953,12 +1198,16 @@ def halaman_mulai():
                         meja_tersedia,
                         format_func=lambda nomor: (
                             f"Meja {nomor} - "
-                            f"Kapasitas {peta_meja[nomor].kapasitas} orang"
+                            f"Kapasitas "
+                            f"{peta_meja[nomor].kapasitas} orang"
                         )
                     )
+
                     meja_pilihan = peta_meja[nomor_pilihan]
+
                 else:
                     meja_pilihan = None
+
                     st.selectbox(
                         "Pilih meja",
                         ["Tidak ada meja tersedia"],
@@ -998,13 +1247,37 @@ def halaman_mulai():
                 )
 
             else:
+                status_meja_tersimpan = False
+
                 try:
-                    meja_pilihan.pesan_meja()
+                    # Validasi ulang status meja sebelum dipakai.
+                    daftar_meja_terbaru = muat_daftar_meja()
+
+                    meja_terbaru = next(
+                        (
+                            meja for meja in daftar_meja_terbaru
+                            if meja.nomor == meja_pilihan.nomor
+                        ),
+                        None
+                    )
+
+                    if (
+                        meja_terbaru is None
+                        or not meja_terbaru.is_tersedia()
+                    ):
+                        raise ValueError(
+                            "Meja sudah digunakan pelanggan lain. "
+                            "Silakan pilih meja yang tersedia."
+                        )
+
+                    meja_terbaru.pesan_meja()
 
                     simpan_status_meja_excel(
-                        meja_pilihan.nomor,
+                        meja_terbaru.nomor,
                         "Terisi"
                     )
+
+                    status_meja_tersimpan = True
 
                     pelanggan = Pelanggan(
                         f"P{st.session_state.nomor_pelanggan:03d}",
@@ -1015,26 +1288,32 @@ def halaman_mulai():
                     pesanan = Pesanan(
                         buat_id_transaksi_berikutnya(),
                         pelanggan,
-                        meja_pilihan
+                        meja_terbaru
                     )
 
                     st.session_state.pesanan_aktif = pesanan
+
                     st.session_state.penghuni_meja[
-                        meja_pilihan.nomor
+                        meja_terbaru.nomor
                     ] = nama.strip()
 
                     st.session_state.nomor_pelanggan += 1
+
                     st.rerun()
 
-                except (
-                    ValueError,
-                    MejaTerpakaiError,
-                    Exception
-                ) as error:
-                    simpan_status_meja_excel(
-                        meja_pilihan.nomor,
-                        "Tersedia"
-                    )
+                except Exception as error:
+                    if status_meja_tersimpan:
+                        try:
+                            simpan_status_meja_excel(
+                                meja_pilihan.nomor,
+                                "Tersedia"
+                            )
+                        except Exception as error_pemulihan:
+                            st.error(
+                                "Gagal memulihkan status meja: "
+                                f"{error_pemulihan}"
+                            )
+
                     st.error(str(error))
 
     with kanan:
@@ -1052,6 +1331,7 @@ def halaman_mulai():
                     f"**{menu.nama}** — "
                     f"{format_rupiah(menu.harga)}"
                 )
+
                 st.caption(status)
 
 
@@ -1094,12 +1374,16 @@ def kartu_menu(menu):
 
             harga = menu.hitung_harga()
 
-        st.write(f"Harga: **{format_rupiah(harga)}**")
+        st.write(
+            f"Harga: **{format_rupiah(harga)}**"
+        )
 
         if habis:
             st.error("Stok habis")
         else:
-            st.caption(f"Stok tersedia: {menu.stok}")
+            st.caption(
+                f"Stok tersedia: {menu.stok}"
+            )
 
         st.number_input(
             "Jumlah",
@@ -1127,7 +1411,7 @@ def kartu_menu(menu):
 
 
 # =========================================================
-# KERANJANG
+# KERANJANG PESANAN
 # =========================================================
 
 def panel_keranjang(pesanan):
@@ -1154,6 +1438,7 @@ def panel_keranjang(pesanan):
                     f"**{deskripsi_item(detail)}** "
                     f"x{detail.jumlah}"
                 )
+
                 st.caption(
                     format_rupiah(detail.get_total())
                 )
@@ -1170,18 +1455,23 @@ def panel_keranjang(pesanan):
         st.divider()
 
         st.write(
-            f"Subtotal: {format_rupiah(pesanan.hitung_subtotal())}"
+            f"Subtotal: "
+            f"{format_rupiah(pesanan.hitung_subtotal())}"
         )
+
         st.write(
-            f"Pajak 11%: {format_rupiah(pesanan.hitung_pajak())}"
+            f"Pajak 11%: "
+            f"{format_rupiah(pesanan.hitung_pajak())}"
         )
+
         st.markdown(
-            f"### Total: {format_rupiah(pesanan.hitung_total())}"
+            f"### Total: "
+            f"{format_rupiah(pesanan.hitung_total())}"
         )
 
 
 # =========================================================
-# PEMBAYARAN
+# PEMBAYARAN ADMIN
 # =========================================================
 
 def panel_pembayaran(pesanan):
@@ -1220,6 +1510,7 @@ def panel_pembayaran(pesanan):
                     f"Kembalian: "
                     f"{format_rupiah(nominal - total)}"
                 )
+
             elif nominal > 0:
                 st.warning(
                     f"Uang kurang: "
@@ -1230,6 +1521,10 @@ def panel_pembayaran(pesanan):
             provider = st.selectbox(
                 "Provider",
                 ["QRIS", "DANA", "GoPay", "OVO"]
+            )
+
+            st.info(
+                "Pembayaran QRIS masih berupa simulasi."
             )
 
         else:
@@ -1248,6 +1543,10 @@ def panel_pembayaran(pesanan):
                     max_chars=19,
                     placeholder="12-19 digit angka"
                 ).strip() or None
+
+            st.info(
+                "Pembayaran debit masih berupa simulasi."
+            )
 
         bayar = st.button(
             f"Bayar {format_rupiah(total)}",
@@ -1282,45 +1581,56 @@ def panel_pembayaran(pesanan):
                 nominal
             )
 
-            simpan_transaksi_excel(pesanan)
-
-            for detail in pesanan.detail_pesanan:
-                simpan_stok_menu_excel(
-                    detail.menu.id_menu,
-                    detail.menu.stok
-                )
-
-            # Meja TETAP TERISI setelah pembayaran.
-            # Kasir mengubah status menjadi tersedia
-            # setelah nomor meja dikembalikan ke rak.
-
-            st.session_state.tanggal_pembayaran = datetime.now()
-            st.session_state.nomor_pembayaran += 1
-            st.session_state.pesanan_selesai = (
-                pesanan,
-                kembalian
-            )
-            st.session_state.pesanan_aktif = None
-
-            muat_ulang_menu()
-            st.rerun()
-
         except (
             ValueError,
             UangKurangError,
             PesananError
         ) as error:
             st.error(str(error))
+            return
+
+        try:
+            simpan_transaksi_dan_stok(pesanan)
 
         except Exception as error:
+            try:
+                pesanan.batalkan_pembayaran_gagal()
+            except Exception as error_pemulihan:
+                st.error(
+                    f"Gagal menyimpan transaksi: {error}. "
+                    f"Status pembayaran juga gagal dipulihkan: "
+                    f"{error_pemulihan}"
+                )
+                return
+
             st.error(
-                "Terjadi kesalahan saat menyimpan transaksi: "
-                f"{error}"
+                f"Gagal menyimpan transaksi: {error}. "
+                "Pesanan dikembalikan ke status Belum Dibayar."
             )
+            return
+
+        st.session_state.tanggal_pembayaran = datetime.now()
+        st.session_state.nomor_pembayaran += 1
+
+        st.session_state.pesanan_selesai = (
+            pesanan,
+            kembalian
+        )
+
+        st.session_state.pesanan_aktif = None
+
+        try:
+            muat_ulang_menu()
+        except Exception as error:
+            st.warning(
+                f"Transaksi tersimpan, tetapi menu gagal dimuat ulang: {error}"
+            )
+
+        st.rerun()
 
 
 # =========================================================
-# HALAMAN PEMESANAN
+# HALAMAN PEMESANAN KASIR
 # =========================================================
 
 def halaman_pesan(pesanan):
@@ -1360,6 +1670,7 @@ def halaman_pesan(pesanan):
                 for indeks, menu in enumerate(menu_makanan):
                     with kolom[indeks % 2]:
                         kartu_menu(menu)
+
             else:
                 st.info("Belum ada menu makanan.")
 
@@ -1374,6 +1685,7 @@ def halaman_pesan(pesanan):
                 for indeks, menu in enumerate(menu_minuman):
                     with kolom[indeks % 2]:
                         kartu_menu(menu)
+
             else:
                 st.info("Belum ada menu minuman.")
 
@@ -1391,7 +1703,7 @@ def halaman_pesan(pesanan):
 
 
 # =========================================================
-# STRUK PEMBAYARAN
+# STRUK PEMBAYARAN ADMIN
 # =========================================================
 
 def buat_html_struk(pesanan, kembalian, tanggal):
@@ -1420,7 +1732,8 @@ def buat_html_struk(pesanan, kembalian, tanggal):
 
     if kembalian is not None and kembalian > 0:
         informasi_kembalian = (
-            f"<p><b>Kembalian:</b> {format_rupiah(kembalian)}</p>"
+            f"<p><b>Kembalian:</b> "
+            f"{format_rupiah(kembalian)}</p>"
         )
 
     return f"""
@@ -1490,6 +1803,7 @@ def buat_html_struk(pesanan, kembalian, tanggal):
         <div class="garis"></div>
 
         <h3>Rincian Pesanan</h3>
+
         <table>
             <thead>
                 <tr>
@@ -1547,13 +1861,18 @@ def halaman_struk():
 
             st.divider()
 
-            st.write(f"**ID Transaksi:** {pesanan.id_pesanan}")
+            st.write(
+                f"**ID Transaksi:** {pesanan.id_pesanan}"
+            )
+
             st.write(
                 f"**Tanggal:** {tanggal.strftime('%d-%m-%Y')}"
             )
+
             st.write(
                 f"**Waktu:** {tanggal.strftime('%H:%M:%S')}"
             )
+
             st.write(
                 f"**Pelanggan:** {pesanan.pelanggan.nama}"
             )
@@ -1563,7 +1882,9 @@ def halaman_struk():
                     f"**Nomor HP:** {pesanan.pelanggan.no_hp}"
                 )
 
-            st.write(f"**Meja:** {pesanan.meja.nomor}")
+            st.write(
+                f"**Meja:** {pesanan.meja.nomor}"
+            )
 
             st.divider()
             st.subheader("Rincian Pesanan")
@@ -1588,12 +1909,15 @@ def halaman_struk():
                 f"Subtotal: "
                 f"{format_rupiah(pesanan.hitung_subtotal())}"
             )
+
             st.write(
                 f"Pajak 11%: "
                 f"{format_rupiah(pesanan.hitung_pajak())}"
             )
+
             st.markdown(
-                f"### Total: {format_rupiah(pesanan.hitung_total())}"
+                f"### Total: "
+                f"{format_rupiah(pesanan.hitung_total())}"
             )
 
             st.divider()
@@ -1602,10 +1926,13 @@ def halaman_struk():
 
             if kembalian is not None and kembalian > 0:
                 st.write(
-                    f"**Kembalian:** {format_rupiah(kembalian)}"
+                    f"**Kembalian:** "
+                    f"{format_rupiah(kembalian)}"
                 )
 
-            st.caption(f"Status: {pesanan.status}")
+            st.caption(
+                f"Status: {pesanan.status}"
+            )
 
             html_struk = buat_html_struk(
                 pesanan,
@@ -1637,11 +1964,14 @@ def halaman_struk():
 
 
 # =========================================================
-# NAVIGASI HALAMAN
+# NAVIGASI HALAMAN ADMIN
 # =========================================================
 
-if halaman == "Laporan & Riwayat":
+if halaman == "Dashboard":
     halaman_dashboard()
+
+elif halaman == "Laporan & Riwayat":
+    halaman_laporan()
 
 elif halaman == "Manajemen Menu":
     halaman_manajemen_menu()
@@ -1654,4 +1984,6 @@ else:
         halaman_mulai()
 
     else:
-        halaman_pesan(st.session_state.pesanan_aktif)
+        halaman_pesan(
+            st.session_state.pesanan_aktif
+        )
