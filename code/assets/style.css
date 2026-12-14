@@ -946,3 +946,527 @@ button[data-baseweb="tab"][aria-selected="true"] p,
         transition: none !important;
     }
 }
+
+/* =========================================================
+   HALAMAN PELANGGAN — TAMBAHAN UI
+   Tidak mengubah desain halaman admin.
+   ========================================================= */
+
+.customer-hero {
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.4rem;
+    background: linear-gradient(120deg, #ffe4ef, #fff);
+    border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--pink-300);
+}
+
+.customer-hero h2 {
+    margin: 0;
+    color: var(--pink-700);
+    font-family: var(--font-pixel);
+}
+
+.customer-hero p {
+    margin: 0.5rem 0 0;
+    color: var(--pink-600);
+}
+
+.customer-step {
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    color: var(--pink-600);
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.customer-section-title {
+    font-family: var(--font-pixel);
+    color: var(--pink-700);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+}
+
+.customer-sidebar-card {
+    padding: 1rem;
+    margin: 1rem 0;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.8);
+    color: white;
+}
+
+.customer-sidebar-card p {
+    color: white;
+    margin-bottom: 0.3rem;
+}
+
+.customer-menu-info {
+    min-height: 100px;
+}
+
+.customer-total {
+    padding: 1rem;
+    background: var(--pink-100);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--pink-300);
+    color: var(--pink-800);
+    font-weight: 800;
+}
+
+@media (max-width: 768px) {
+    .customer-hero {
+        padding: 1rem;
+    }
+
+    .customer-hero h2 {
+        font-size: 1.3rem;
+    }
+}
+
+
+/* =========================================================
+   CUSTOMER PAGE — PIXEL BUBBLEGUM
+   Tambahan khusus halaman pelanggan.
+   Tampilan admin tetap menggunakan CSS sebelumnya.
+   ========================================================= */
+
+/* Area konten pelanggan */
+body:has(.customer-page-marker) .block-container {
+    max-width: 1100px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Header pelanggan */
+.customer-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 2rem 2.2rem;
+    margin-bottom: 2rem;
+    background:
+        linear-gradient(120deg, #ffe4ef 0%, #fff 65%, #efe0ff 100%);
+    border: 3px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--pink-300);
+}
+
+.customer-hero-label {
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: var(--pink-600);
+    margin-bottom: 0.5rem;
+}
+
+.customer-hero-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--pink-700);
+    text-shadow: 3px 3px 0 var(--pink-200);
+}
+
+.customer-hero-greeting {
+    margin-top: 1.1rem;
+    font-family: var(--font-pixel);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.customer-hero-description {
+    max-width: 650px;
+    margin-top: 0.5rem;
+    color: #79506a;
+    line-height: 1.7;
+}
+
+.customer-hero-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.3rem;
+}
+
+.customer-hero-info span {
+    padding: 0.4rem 0.8rem;
+    background: #fff;
+    border: 2px solid var(--pink-300);
+    color: var(--pink-700);
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+}
+
+.customer-hero-decoration {
+    position: absolute;
+    right: 1.8rem;
+    bottom: 1.1rem;
+    color: var(--pink-300);
+    font-size: 2rem;
+    letter-spacing: 0.5rem;
+}
+
+/* Sidebar pelanggan */
+[data-testid="stSidebar"] .customer-sidebar-brand {
+    padding: 1.2rem 0.5rem 1.5rem;
+    text-align: center;
+}
+
+.customer-sidebar-logo {
+    display: inline-flex;
+    width: 76px;
+    height: 76px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.8rem;
+    background: #fff;
+    border: 4px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--pink-800);
+    color: var(--pink-700);
+    font-family: var(--font-pixel);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.customer-sidebar-name {
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 0 var(--pink-800);
+}
+
+.customer-sidebar-subtitle {
+    margin-top: 0.4rem;
+    color: #fff;
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+}
+
+.customer-sidebar-card {
+    padding: 1rem;
+    margin: 0.4rem 0 1.5rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 3px 3px 0 var(--pink-800);
+    color: #fff;
+}
+
+.customer-sidebar-label {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    color: #fff;
+}
+
+.customer-sidebar-name-user {
+    overflow-wrap: anywhere;
+    font-family: var(--font-pixel);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.customer-sidebar-phone {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    color: #fff;
+    opacity: 0.9;
+}
+
+.customer-sidebar-nav-title {
+    margin: 1.2rem 0 0.7rem;
+    font-family: var(--font-label);
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    color: #fff;
+}
+
+.customer-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.customer-sidebar-nav a {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    color: #fff !important;
+    font-family: var(--font-pixel);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: 0.15s ease;
+}
+
+.customer-sidebar-nav a:hover {
+    background: #fff;
+    color: var(--pink-700) !important;
+    transform: translateX(4px);
+}
+
+.customer-sidebar-status {
+    padding: 0.9rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    color: #fff;
+}
+
+.customer-sidebar-status span,
+.customer-sidebar-status strong,
+.customer-sidebar-status small {
+    display: block;
+}
+
+.customer-sidebar-status span {
+    font-family: var(--font-label);
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+}
+
+.customer-sidebar-status strong {
+    margin: 0.4rem 0;
+    font-family: var(--font-pixel);
+    font-size: 1rem;
+}
+
+.customer-sidebar-status small {
+    color: #fff;
+    line-height: 1.5;
+}
+
+.customer-sidebar-footer {
+    padding: 1.4rem 0 0.6rem;
+    text-align: center;
+    color: #fff;
+    font-family: var(--font-label);
+    font-size: 0.58rem;
+    letter-spacing: 1px;
+}
+
+/* Judul bagian */
+.customer-section-heading {
+    scroll-margin-top: 2rem;
+    margin: 2rem 0 1rem;
+}
+
+.customer-section-title {
+    font-family: var(--font-pixel);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--pink-700);
+}
+
+.customer-section-description {
+    margin-top: 0.25rem;
+    color: #79506a;
+    font-size: 0.95rem;
+}
+
+/* Kartu pemilihan meja dan konten */
+.customer-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--pink-700);
+    font-family: var(--font-pixel);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.customer-card-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    background: var(--pink-100);
+    border: 2px solid var(--pink-400);
+    font-size: 1.2rem;
+}
+
+.customer-card-description {
+    margin-top: 0.5rem;
+    color: #79506a;
+}
+
+/* Kartu menu */
+.customer-menu-card-content {
+    min-height: 160px;
+    padding: 0.2rem 0 0.8rem;
+}
+
+.customer-menu-type {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    background: var(--pink-100);
+    border: 2px solid var(--pink-300);
+    color: var(--pink-700);
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+}
+
+.customer-menu-name {
+    margin-top: 0.8rem;
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-size: 1.4rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.customer-menu-price {
+    margin-top: 0.4rem;
+    color: var(--pink-600);
+    font-family: var(--font-pixel);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.customer-menu-id {
+    margin-top: 0.5rem;
+    color: #99738a;
+    font-family: var(--font-label);
+    font-size: 0.58rem;
+}
+
+.customer-menu-stock {
+    margin-top: 0.5rem;
+    color: #8a0d47;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+/* Form item */
+.customer-form-heading {
+    margin: 1.5rem 0 0.8rem;
+    color: var(--pink-600);
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+}
+
+.customer-form-heading div {
+    margin-top: 0.3rem;
+    color: var(--pink-800);
+    font-family: var(--font-pixel);
+    font-size: 1.5rem;
+}
+
+/* Total pembayaran */
+.customer-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    background: var(--pink-100);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--pink-300);
+    color: var(--pink-800);
+    font-weight: 800;
+}
+
+.customer-total span {
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+}
+
+.customer-total strong {
+    font-family: var(--font-pixel);
+    font-size: 1.4rem;
+}
+
+/* Status pesanan aktif */
+.customer-active-order {
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.customer-active-order span {
+    display: block;
+    color: var(--pink-600);
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+}
+
+.customer-active-order strong {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--pink-700);
+    font-family: var(--font-pixel);
+    font-size: 1.7rem;
+}
+
+.customer-active-order p {
+    margin-top: 0.4rem;
+    color: #79506a;
+}
+
+/* Pengembalian meja */
+.customer-table-return {
+    text-align: center;
+    padding: 0.5rem;
+}
+
+.customer-table-return-title {
+    color: var(--pink-700);
+    font-family: var(--font-pixel);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.customer-table-return p {
+    margin-top: 0.4rem;
+    color: #79506a;
+}
+
+/* Area logout */
+.customer-logout-area {
+    margin-top: 1rem;
+}
+
+/* Responsif */
+@media (max-width: 768px) {
+    body:has(.customer-page-marker) .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .customer-hero {
+        padding: 1.2rem;
+    }
+
+    .customer-hero-title {
+        font-size: 2rem;
+    }
+
+    .customer-hero-greeting {
+        font-size: 1.2rem;
+    }
+
+    .customer-hero-decoration {
+        right: 0.8rem;
+        bottom: 0.5rem;
+        font-size: 1.3rem;
+    }
+
+    .customer-section-title {
+        font-size: 1.35rem;
+    }
+
+    .customer-menu-name {
+        font-size: 1.15rem;
+    }
+
+    .customer-menu-price {
+        font-size: 1.05rem;
+    }
+}
